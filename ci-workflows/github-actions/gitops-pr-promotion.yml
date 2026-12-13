@@ -1,0 +1,31 @@
+name: GitOps Environment Promotion PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: "Target Environment (dev, uat, preprod, prod)"
+        required: true
+        type: choice
+        options: [dev, uat, preprod, prod]
+      image_tag:
+        description: "Immutable ACR image tag to promote"
+        required: true
+        type: string
+
+jobs:
+  promote-gitops-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update Kustomize Image Tag
+        working-directory: apps/payments-api/overlays/${{ inputs.target_env }}
+        run: |
+          kustomize edit set image acrenterpriseprod001.azurecr.io/payments-api=${{ inputs.image_tag }}
+      - name: Open Promotion Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(gitops): promote payments-api ${{ inputs.image_tag }} to ${{ inputs.target_env }}"
+          title: "GitOps Promote payments-api:${{ inputs.image_tag }} -> ${{ inputs.target_env }}"
+          branch: "promote/${{ inputs.target_env }}-${{ inputs.image_tag }}"
+          base: main

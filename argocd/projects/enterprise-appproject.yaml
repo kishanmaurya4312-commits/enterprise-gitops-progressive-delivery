@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: payments-enterprise
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Governance boundary for enterprise payments microservices across AKS clusters
+  sourceRepos:
+    - "https://github.com/kishanmaurya4312-commits/enterprise-gitops-progressive-delivery.git"
+    - "acrenterpriseprod001.azurecr.io/helm/*"
+  destinations:
+    - namespace: "payments-*"
+      server: "*"
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+  roles:
+    - name: release-approver
+      policies:
+        - p, proj:payments-enterprise:release-approver, applications, sync, payments-enterprise/*, allow
+      groups:
+        - entra-payments-leads

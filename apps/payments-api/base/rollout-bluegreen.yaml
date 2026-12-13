@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: payments-api-bluegreen
+  labels:
+    app: payments-api
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: payments-api
+  template:
+    metadata:
+      labels:
+        app: payments-api
+    spec:
+      containers:
+        - name: payments-api
+          image: acrenterpriseprod001.azurecr.io/payments-api:1.4.2
+          ports:
+            - containerPort: 8080
+  strategy:
+    blueGreen:
+      activeService: payments-api-active
+      previewService: payments-api-canary
+      autoPromotionEnabled: false
+      prePromotionAnalysis:
+        templates:
+          - templateName: payments-http-success-rate
+        args:
+          - name: service-name
+            value: payments-api-canary

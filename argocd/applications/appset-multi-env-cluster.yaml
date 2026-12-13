@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: payments-api-multi-env
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - env: dev
+            cluster: https://aks-dev-01.hcp.eastus2.azmk8s.io
+            autoSync: "true"
+          - env: uat
+            cluster: https://aks-uat-01.hcp.eastus2.azmk8s.io
+            autoSync: "true"
+          - env: preprod
+            cluster: https://aks-preprod-01.hcp.eastus2.azmk8s.io
+            autoSync: "true"
+          - env: prod
+            cluster: https://kubernetes.default.svc
+            autoSync: "false"
+  template:
+    metadata:
+      name: "payments-api-{{.env}}"
+    spec:
+      project: payments-enterprise
+      source:
+        repoURL: https://github.com/kishanmaurya4312-commits/enterprise-gitops-progressive-delivery.git
+        targetRevision: main
+        path: "apps/payments-api/overlays/{{.env}}"
+      destination:
+        server: "{{.cluster}}"
+        namespace: "payments-{{.env}}"
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+        automated:
+          prune: true
+          selfHeal: true

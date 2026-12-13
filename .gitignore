@@ -1,0 +1,9 @@
+# Secrets & Temporary Files
+*.secret.yaml
+*kubeconfig*
+.terraform/
+*.tfstate*
+*.tfvars
+!*.tfvars.example
+.DS_Store
+Thumbs.db

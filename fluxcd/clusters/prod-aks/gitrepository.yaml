@@ -1,0 +1,10 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: enterprise-gitops-repo
+  namespace: flux-system
+spec:
+  interval: 1m0s
+  url: https://github.com/kishanmaurya4312-commits/enterprise-gitops-progressive-delivery
+  ref:
+    branch: main
